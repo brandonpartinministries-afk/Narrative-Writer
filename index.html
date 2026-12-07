@@ -96,7 +96,9 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
 <section id="form">
   <div class="draftbar" id="draftBar" hidden><span id="draftTxt"></span> <button type="button" class="btn alt sm" id="draftDel">Discard draft</button></div>
   <div class="tool">
-    <label class="f"><span>Call template</span><select id="tpl"><option value="">None</option><option value="nh">Nursing home to hospital, non-emergent</option><option value="dial">Dialysis transport</option><option value="h2h">Hospital to hospital, ALS transfer</option><option value="e911">911 emergent transport</option><option value="n911">911 non-emergent transport</option><option value="lift">Lift assist, no transport</option></select></label>
+    <label class="f"><span>Call template</span><select id="tpl"><option value="">None</option>
+<optgroup label="Transfers"><option value="r2h">Residence to hospital (transfer)</option><option value="nh">Nursing home to hospital, non-emergent (transfer)</option><option value="h2hb">Hospital to hospital, BLS (transfer)</option><option value="h2h">Hospital to hospital, ALS (transfer)</option><option value="h2r">Hospital to residence (transfer)</option><option value="h2n">Hospital to nursing facility (transfer)</option><option value="dial">Dialysis transport (transfer)</option></optgroup>
+<optgroup label="911 calls"><option value="e911">911 emergent transport, ALS (911)</option><option value="e911b">911 emergent transport, BLS (911)</option><option value="n911">911 non-emergent transport, BLS (911)</option><option value="n911a">911 non-emergent transport, ALS (911)</option><option value="lift">Lift assist, no transport (911)</option></optgroup></select></label>
     <button type="button" class="btn alt sm" id="tplGo">Apply</button>
     <button type="button" class="btn alt sm" id="lastGo">Reuse last call setup</button>
     <button type="button" class="btn alt sm" id="swapSD">Swap scene / destination</button>
@@ -282,7 +284,7 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
       <label class="f"><span>Belongings were</span><select id="belhow"><option value="">Select</option><option>transported with the patient</option><option>given to receiving staff</option><option>given to family</option><option>left with family</option><option>given to the patient</option><option>left at the residence</option><option>secured by the patient</option></select></label>
     </div>
     <label class="f"><span>Condition upon arrival</span><select id="carr"><option value="">Select</option><option>stable</option><option>unchanged</option><option>improved</option><option>deteriorated</option></select></label>
-    <label class="f"><span>Reason for destination</span><select id="dreas"><option value="">Select</option><option>closest appropriate facility</option><option>patient choice</option><option>specialty center</option><option>physician request</option><option>facility or insurance request</option></select></label>
+    <label class="f"><span>Reason for destination</span><select id="dreas"></select><input type="text" id="dreasO" placeholder="Type your own reason" hidden style="margin-top:8px"><button type="button" class="btn alt sm" id="dreasDel" hidden style="margin-top:8px">Delete this saved reason</button></label>
     <label class="f"><span>Alert called</span><select id="dalert"><option value="">Select</option><option>stroke alert</option><option>STEMI alert</option><option>trauma alert</option><option>sepsis alert</option><option>cardiac arrest alert</option></select></label>
     <div class="f pick" id="pk-eq"></div>
     <div id="bpwrap" hidden><label class="f"><span>Additional personnel requested for lift assist (bariatric cot, power cot, lift assist device)</span><input type="text" id="bpers" placeholder="number or agency, e.g. 2 fire personnel"></label></div>
@@ -320,7 +322,8 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
   <fieldset data-t="transfer 911"><legend>Crew, times, and signatures</legend>
     <div class="row"><label class="f"><span>Attendant</span><input type="text" id="att"></label><label class="f"><span>Cert level</span><select id="attC"><option value="">Select</option><option>EMR</option><option>EMT</option><option>AEMT</option><option>Paramedic</option><option>RN</option></select></label></div>
     <div class="row"><label class="f"><span>Driver</span><input type="text" id="drv"></label><label class="f"><span>Cert level</span><select id="drvC"><option value="">Select</option><option>EMR</option><option>EMT</option><option>AEMT</option><option>Paramedic</option><option>RN</option></select></label></div>
-    <div class="row"><label class="f"><span>Dispatched</span><input type="time" id="tDisp"></label><label class="f"><span>En route</span><input type="time" id="tEnr"></label><label class="f"><span>On scene</span><input type="time" id="tScn"></label><label class="f"><span>Patient contact</span><input type="time" id="tPtc"></label><label class="f"><span>Departed scene</span><input type="time" id="tDep"></label><label class="f"><span>Arrived at destination</span><input type="time" id="tArr"></label><label class="f"><span>Transfer of care</span><input type="time" id="tTrf"></label><label class="f"><span>Back in service</span><input type="time" id="tSvc"></label><label class="f"><span>Loaded miles</span><input type="text" inputmode="decimal" id="miles"></label></div>
+    <div class="row"><label class="f"><span>Dispatched</span><input type="time" step="1" id="tDisp"></label><label class="f"><span>En route</span><input type="time" step="1" id="tEnr"></label><label class="f"><span>On scene</span><input type="time" step="1" id="tScn"></label><label class="f"><span>Patient contact</span><input type="time" step="1" id="tPtc"></label><label class="f"><span>Departed scene</span><input type="time" step="1" id="tDep"></label><label class="f"><span>Arrived at destination</span><input type="time" step="1" id="tArr"></label><label class="f"><span>Transfer of care</span><input type="time" step="1" id="tTrf"></label><label class="f"><span>Back in service</span><input type="time" step="1" id="tSvc"></label><label class="f"><span>Mileage type</span><select id="milesK"><option value="Total">Total</option><option value="Loaded">Loaded</option></select></label><label class="f"><span>Miles</span><input type="text" inputmode="decimal" id="miles"></label></div>
+    <div class="row" id="tlBox"><button type="button" class="btn alt sm" id="tlFile">Import from Transport Log (CSV)</button><button type="button" class="btn alt sm" id="tlPaste">Paste CSV</button><input type="file" id="tlIn" accept=".csv,text/csv,text/plain" hidden><label class="f" id="tlPickW" hidden><span>Run to import</span><select id="tlPick"></select></label><button type="button" class="btn sm" id="tlGo" hidden>Import times and miles</button></div>
     <div class="f pick" id="pk-sig"></div>
     <label class="f"><span>If patient could not sign</span><select id="sigR"><option value="">Select</option><option>Patient was unable to sign due to medical condition</option><option>Patient was unable to sign and an authorized representative signed</option><option>Patient refused to sign</option></select></label>
   </fieldset>
@@ -487,7 +490,7 @@ $('fFmt').value=FM.fmt;$('fLay').value=FM.lay;$('fWord').value=FM.word;$('fFont'
 [['fFmt','fmt'],['fLay','lay'],['fWord','word'],['fFont','font'],['fSize','size']].forEach(function(x){$(x[0]).onchange=function(){FM[x[1]]=this.value;try{localStorage.setItem('ePCRfmt',JSON.stringify(FM))}catch(e){}applyFmt();
 if(EDIT){if(x[1]==='fmt'||x[1]==='lay'||x[1]==='word')$('msg').textContent='Tap Regenerate to apply this format, layout or wording (this replaces your edits).'}else render()}});
 function render(){
-  var q;autoFill();pnUpdate();ssUpdate();
+  var q;autoFill();pnUpdate();ssUpdate();dreasSync();
   document.querySelectorAll('[data-t]').forEach(function(e){
     var ok=e.dataset.t.split(' ').indexOf(S.t)>-1;
     if(ok&&e.dataset.o)ok=e.dataset.o===S.o;
@@ -604,15 +607,15 @@ function txline(){var t='',r=$('txr').value.trim();if(PK.tx.s.length)t='Treatmen
 function selv(i,o){var m=$(i).value;return m==='Other'?$(o).value.trim():m}
 function impline(){var a=selv('imp1','imp1O'),b=selv('imp2','imp2O'),t='';if(a)t='Provider primary impression was '+a+'.';if(b)t+=(t?' ':'')+'Secondary impression was '+b+'.';return t}
 function devline(){var n=$('devnote').value.trim();return PK.dev.s.length?'Lines and devices present: '+PK.dev.s.join('; ')+'.'+(n?' '+P(n):''):''}
-function destline(){var o=[],r=$('dreas').value,a=$('dalert').value;if(r)o.push('Destination was chosen due to '+r+'.');if(a)o.push('A '+a+' was called to the receiving facility.');if(PK.eq.s.length)o.push('Equipment used: '+PK.eq.s.join('; ')+'.');return o.join(' ')}
+function destline(){var o=[],r=$('dreas').value,a=$('dalert').value;if(r==='Other')r=$('dreasO').value.trim()||'{{reason for destination|dreasO}}';if(r)o.push('Destination was chosen due to '+r+'.');if(a)o.push('A '+a+' was called to the receiving facility.');if(PK.eq.s.length)o.push('Equipment used: '+PK.eq.s.join('; ')+'.');return o.join(' ')}
 function sigline(){var t='All signatures were obtained.';if(PK.sig.s.length)t+=' Signatures were obtained from '+jn(PK.sig.s)+'.';var r=$('sigR').value;if(r)t+=' '+r+'.';return t}
 function tail(){var o=[],c=[],a=$('att').value.trim(),ac=$('attC').value,d=$('drv').value.trim(),dc=$('drvC').value;
 if(a)c.push('attendant '+a+(ac?' ('+ac+')':''));if(d)c.push('driver '+d+(dc?' ('+dc+')':''));
 if(c.length)o.push('Crew: '+c.join('; ')+'.');
 var T=[['tDisp','dispatched'],['tEnr','en route'],['tScn','on scene'],['tPtc','patient contact'],['tDep','departed scene'],['tArr','arrived at destination'],['tTrf','transfer of care'],['tSvc','back in service']],t=[];
-T.forEach(function(x){var q=$(x[0]).value;if(q)t.push(x[1]+' '+q.replace(':',''))});
+T.forEach(function(x){var q=$(x[0]).value;if(q)t.push(x[1]+' '+(q.length>5?q:q.replace(':','')))});
 var m=$('miles').value.trim();
-if(t.length||m)o.push((t.length?'Incident times: '+t.join(', ')+'.':'')+(m?(t.length?' ':'')+'Loaded mileage: '+m+' miles.':''));
+if(t.length||m)o.push((t.length?'Incident times: '+t.join(', ')+'.':'')+(m?(t.length?' ':'')+($('milesK').value||'Total')+' mileage: '+m+' miles.':''));
 return o}
 function specline(){var t=$('spec').value,o=[],g=function(i){return $(i).value.trim()};
 if(t==='stroke'){if(g('stscale'))o.push('Stroke scale used was '+g('stscale')+'.');if(PK.stk.s.length)o.push('Stroke findings: '+PK.stk.s.join('; ')+'.')}
@@ -791,7 +794,7 @@ el.className='wc'+(m&&c>m?' over':'');
 $('wct').textContent=w+' words, '+c+' characters'+(m?(c>m?' ('+(c-m)+' over limit)':' ('+(m-c)+' left)'):'');var ci=$('cmax');if(document.activeElement!==ci)ci.value=m||''}
 document.addEventListener('input',function(e){if(e.target.id!=='cmax')return;try{localStorage.setItem('epcr-cmax',e.target.value||'0')}catch(er){}wcUpdate(EDIT?$('editor').value:plain())},true);
 $('editor').addEventListener('input',function(){wcUpdate(this.value)});
-var BKK=[CK,SVK,'ePCRfmt',STK,'epcr-cmax','epcr-layout-v1'];
+var BKK=[CK,SVK,'ePCRfmt',STK,'epcr-cmax','epcr-layout-v1','epcr-dreas-v1'];
 function bkData(){var o={app:'epcr-narrative-writer',v:1};BKK.forEach(function(k){try{var r=localStorage.getItem(k);if(r!==null)o[k]=r}catch(e){}});return JSON.stringify(o,null,1)}
 function bkLoad(txt){var o;try{o=JSON.parse(txt)}catch(e){$('msg').textContent='That is not a valid backup.';return}
 if(!o||o.app!=='epcr-narrative-writer'){$('msg').textContent='That is not a valid backup.';return}
@@ -819,7 +822,13 @@ var d=[['bp','systolic blood pressure',20],['hr','heart rate',15],['spo2','SpO2'
 d.forEach(function(x){var a=num('base',x[0]),b=num('amb',x[0]);if(isNaN(a)||isNaN(b)||Math.abs(b-a)<x[2])return;
 var u=x[0]==='spo2'?'%':'';o.push(x[1]+' '+(b>a?'increased':'decreased')+' from '+a+u+' to '+b+u)});
 return o.length?'Compared to baseline, '+o.join(', ')+'.':''}
-var TPL={nh:{t:'transfer',o:'transport',f:{pfac:'nursing',tmeth:'BLS ambulance',tresp:'non-emergent',tmode:'without lights and sirens',dreas:'closest appropriate facility'}},
+var TPL={r2h:{t:'transfer',o:'transport',f:{pfac:'',tmeth:'BLS ambulance',tresp:'non-emergent',tmode:'without lights and sirens'}},
+h2hb:{t:'transfer',o:'transport',f:{pfac:'hospital',tmeth:'BLS ambulance',tresp:'non-emergent',tmode:'without lights and sirens',dreas:'physician request'}},
+h2r:{t:'transfer',o:'transport',f:{pfac:'hospital',tmeth:'BLS ambulance',tresp:'non-emergent',tmode:'without lights and sirens',dreas:'patient choice'}},
+h2n:{t:'transfer',o:'transport',f:{pfac:'hospital',tmeth:'BLS ambulance',tresp:'non-emergent',tmode:'without lights and sirens',dreas:'facility or insurance request'}},
+e911b:{t:'911',o:'transport',f:{tmeth:'BLS ambulance',tresp:'emergent',tmode:'with lights and sirens',dreas:'closest appropriate facility'}},
+n911a:{t:'911',o:'transport',f:{tmeth:'ALS ambulance',tresp:'non-emergent',tmode:'without lights and sirens'}},
+nh:{t:'transfer',o:'transport',f:{pfac:'nursing',tmeth:'BLS ambulance',tresp:'non-emergent',tmode:'without lights and sirens',dreas:'closest appropriate facility'}},
 dial:{t:'transfer',o:'transport',f:{tmeth:'BLS ambulance',tresp:'non-emergent',tmode:'without lights and sirens'}},
 h2h:{t:'transfer',o:'transport',f:{pfac:'hospital',tmeth:'ALS ambulance',tresp:'non-emergent',tmode:'without lights and sirens',dreas:'specialty center'}},
 e911:{t:'911',o:'transport',f:{tmeth:'ALS ambulance',tresp:'emergent',tmode:'with lights and sirens',dreas:'closest appropriate facility'}},
@@ -828,9 +837,9 @@ lift:{t:'911',o:'refusal',f:{fallOn:true}}};
 function setF(id,v){var e=$(id);if(!e)return;if(e.type==='checkbox')e.checked=!!v;else e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}
 function setMode(t,o){var tb=document.querySelector('#typeSeg [data-k="'+t+'"]'),ob=document.querySelector('#outSeg [data-o="'+o+'"]');if(tb)tb.click();if(ob)ob.click()}
 $('tplGo').onclick=function(){var T=TPL[$('tpl').value];if(!T){$('msg').textContent='Pick a template first.';return}
-setMode(T.t,T.o);for(var k in T.f)setF(k,T.f[k]);render();$('msg').textContent='Template applied.';setTimeout(function(){$('msg').textContent=''},3000)};
+var F={dreas:'',fallOn:false};for(var k0 in T.f)F[k0]=T.f[k0];setMode(T.t,T.o);for(var k in F)setF(k,F[k]);render();$('msg').textContent='Template applied.';setTimeout(function(){$('msg').textContent=''},3000)};
 $('swapSD').onclick=function(){var a=$('disp'),b=$('drop'),t=a.value;a.value=b.value;b.value=t;a.dispatchEvent(new Event('input',{bubbles:true}));b.dispatchEvent(new Event('input',{bubbles:true}))};
-var LASTK='epcr-last-v1',CARRY=['unit','att','attC','drv','drvC','disp','drop','reason','tmeth','tmethO','tresp','tmode','rpt','rptO','dreas','xto','xmeth','xmethO','afrom','ameth','ameth','amethO','scuse','scstr','scvia','scviaO','scout','scovia','scoviaO','cstr','crail','bpers','ppe'];
+var LASTK='epcr-last-v1',CARRY=['unit','att','attC','drv','drvC','disp','drop','reason','tmeth','tmethO','tresp','tmode','rpt','rptO','dreas','dreasO','xto','xmeth','xmethO','afrom','ameth','ameth','amethO','scuse','scstr','scvia','scviaO','scout','scovia','scoviaO','cstr','crail','bpers','ppe'];
 function saveLast(){var f={};CARRY.forEach(function(i){var e=$(i);if(e)f[i]=e.type==='checkbox'?e.checked:e.value});
 localStorage.setItem(LASTK,JSON.stringify({s:{t:S.t,o:S.o},f:f,eq:PK.eq.s.slice(),sig:PK.sig.s.slice()}))}
 $('lastGo').onclick=function(){var d=null;try{d=JSON.parse(localStorage.getItem(LASTK)||'null')}catch(e){}
@@ -937,7 +946,7 @@ function extraWarn(){var o=[],T=plain(),tr=S.o==='transport'&&S.t!=='cancel',g=f
 var tm=[['tDisp','dispatched'],['tEnr','en route'],['tScn','on scene'],['tPtc','patient contact'],['tDep','departed scene'],['tArr','arrived at destination'],['tTrf','transfer of care'],['tSvc','back in service']],last=null;
 tm.forEach(function(x){var v=g(x[0]);if(!v)return;var m=parseInt(v.slice(0,2),10)*60+parseInt(v.slice(3,5),10);if(last&&m<last.m&&last.m-m<720)o.push('Times: '+x[1]+' ('+v+') is earlier than '+last.n+' ('+last.v+')');last={m:m,n:x[1],v:v}});
 if(g('tDep')&&!g('tArr')&&tr)o.push('Times: departure is entered but arrival at destination is blank');
-if(tr&&!g('miles')&&S.t!=='cancel')o.push('Loaded miles are blank');
+if(tr&&!g('miles')&&S.t!=='cancel')o.push('Mileage is blank');
 if(/denied pain|pain denied/i.test(T)&&/rated pain [1-9]/.test(T))o.push('Pain is documented as denied and also rated above 0');
 var E=g('gcsE'),V=g('gcsV'),M=g('gcsM');if(E&&V&&M){var tot=+E+ +V+ +M;if(tot<15&&/oriented x ?4/i.test(T))o.push('Oriented x4 is documented but the GCS total is '+tot);if(tot<15&&/GCS (was )?15\b/.test(T.replace(/GCS was \d+ \(eyes[^)]*\)/,'')))o.push('GCS 15 is documented in one place but the entered GCS total is '+tot)}
 var bed=/bed[- ]confined/i.test(T);if(bed&&/\bambulatory\b|\bambulates\b|\bwalked\b|\bwalking\b/i.test(T))o.push('Bed confinement is documented, but the narrative also says the patient is ambulatory or walks');
@@ -993,6 +1002,48 @@ if(D.score){var sc=$('ssScore').value.trim();if(!sc)return t+' score was {{'+t+'
  var cut=parseFloat($('ssCut').value)||({'RACE':5,'FAST-ED':4})[t],r2=res||(n>=cut?'positive':'negative');
  return t+' score was '+sc+', with a screening threshold of '+cut+' or higher for possible large vessel occlusion (LVO); screen was '+r2+'.'}
 var nm=$('ssOther').value.trim();return (nm||'{{stroke screen name|ssOther}}')+(/screen/i.test(nm)?'':' stroke screen')+' was '+(res||'performed')+'.'}
+/* ---- destination reason: dropdown plus saved custom reasons ---- */
+var DRK='epcr-dreas-v1',DRB=['closest appropriate facility','patient choice','specialty center','physician request','facility or insurance request'];
+function drSaved(){try{var a=JSON.parse(localStorage.getItem(DRK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function drPut(a){try{localStorage.setItem(DRK,JSON.stringify(a))}catch(e){}}
+function dreasBuild(keep){var e=$('dreas'),cur=keep===undefined?e.value:keep,sv=drSaved(),h='<option value="">Select</option>';
+DRB.forEach(function(x){h+='<option>'+esc(x)+'</option>'});
+if(sv.length){h+='<optgroup label="My saved reasons">';sv.forEach(function(x){h+='<option>'+esc(x)+'</option>'});h+='</optgroup>'}
+h+='<option value="Other">Other (type your own)</option>';e.innerHTML=h;e.value=cur;if(e.value!==cur)e.value=''}
+function dreasSync(){var v=$('dreas').value;$('dreasO').hidden=v!=='Other';$('dreasDel').hidden=!(v&&drSaved().indexOf(v)>-1)}
+$('dreasO').addEventListener('change',function(){var t=this.value.trim().replace(/\.+$/,'');if(!t)return;var sv=drSaved();
+if(DRB.indexOf(t)===-1&&sv.indexOf(t)===-1){sv.push(t);drPut(sv)}dreasBuild(t);this.value='';dreasSync();render()});
+$('dreasDel').onclick=function(){var v=$('dreas').value;drPut(drSaved().filter(function(x){return x!==v}));dreasBuild('');dreasSync();render()};
+var clr0=$('clrCu').onclick;$('clrCu').onclick=function(){try{localStorage.removeItem(DRK)}catch(e){}dreasBuild('');dreasSync();if(clr0)return clr0.apply(this,arguments)};
+dreasBuild('');
+
+var TL=[];
+function tlCsv(t){var R=[],r=[],c='',q=false,i,ch;t=t.replace(/^﻿/,'');for(i=0;i<t.length;i++){ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(function(x){return x.trim()!==''}))R.push(r);r=[]}else c+=ch}
+r.push(c);if(r.some(function(x){return x.trim()!==''}))R.push(r);return R}
+function tlLoad(txt){var R=tlCsv(txt);if(R.length<2){alert('No runs found in that CSV.');return}
+var H=R[0].map(function(x){return x.trim().toLowerCase()});
+function ix(n){return H.indexOf(n.toLowerCase())}
+if(ix('Date')<0||ix('Dispatched time')<0){alert('That does not look like a Transport Log CSV export.');return}
+TL=R.slice(1).map(function(r){var g=function(n){var i=ix(n);return i<0?'':(r[i]||'').trim()};return{date:g('Date'),run:g('Run'),unit:g('Unit'),from:g('Pickup'),to:g('Destination'),g:g}}).filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x.date)});
+if(!TL.length){alert('No runs with a valid date found.');return}
+TL.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+$('tlPick').innerHTML=TL.map(function(x,i){return '<option value="'+i+'">'+[x.date,x.run?'Run '+x.run:'',x.unit,(x.from||x.to)?(x.from+' → '+x.to):''].filter(Boolean).join(' | ').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'}).join('');
+$('tlPickW').hidden=false;$('tlGo').hidden=false}
+function tlHM(v){var m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(v||'');return m?('0'+m[1]).slice(-2)+':'+m[2]+(m[3]?':'+m[3]:''):''}
+function tlApply(){var x=TL[+$('tlPick').value];if(!x)return;
+var M=[['tDisp','Dispatched'],['tEnr','Enroute'],['tScn','On scene'],['tPtc','Patient contact'],['tDep','Left scene'],['tArr','At destination'],['tTrf','Transferred care'],['tSvc','Back in service']];
+var any=M.some(function(a){return $(a[0]).value});
+if(any&&!confirm('Replace the times and miles already entered?'))return;
+M.forEach(function(a){setF(a[0],tlHM(x.g(a[1]+' time')))});
+var k=$('milesK').value,mv=x.g(k==='Loaded'?'Loaded mi':'Total mi');
+setF('miles',mv);
+var miss=M.filter(function(a){return !tlHM(x.g(a[1]+' time'))}).map(function(a){return a[1]});
+alert('Imported run '+(x.run||'')+' from '+x.date+'.'+(mv===''?'\nNo '+k.toLowerCase()+' mileage in that run.':'')+(miss.length?'\nNo time recorded for: '+miss.join(', ')+'.':''))}
+$('tlFile').onclick=function(){$('tlIn').click()};
+$('tlIn').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){tlLoad(String(r.result))};r.readAsText(f);this.value=''};
+$('tlPaste').onclick=function(){var t=prompt('Paste the Transport Log CSV text here:');if(t)tlLoad(t)};
+$('tlGo').onclick=tlApply;
+$('milesK').onchange=function(){render()};
 applyFmt();svInit();vitAll();cuLoad();pkAll();stApply();render();BASE=snap();restoreDraft();
 render();
 </script>

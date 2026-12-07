@@ -175,7 +175,7 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
   </fieldset>
   <fieldset data-t="transfer 911"><legend>Specialty documentation</legend>
     <label class="f"><span>Call type</span><select id="spec"><option value="">None</option><option value="stroke">Stroke</option><option value="stemi">STEMI</option><option value="arrest">Cardiac arrest</option><option value="trauma">Trauma</option><option value="sepsis">Sepsis</option></select></label>
-    <div class="sp" data-sp="stroke" hidden><label class="f"><span>Stroke scale used</span><select id="stscale"><option value="">Select</option><option>BE-FAST</option><option>Cincinnati</option><option>FAST-ED</option></select></label><div class="f pick" id="pk-stk"></div></div>
+    <div class="sp" data-sp="stroke" hidden><label class="f"><span>Stroke scale used</span><select id="stscale"><option value="">Select</option><option>BE-FAST</option><option>FAST</option><option>Cincinnati (CPSS)</option><option>LAPSS</option><option>VAN</option><option>RACE</option><option>FAST-ED</option><option>NIHSS</option><option>Other</option></select></label><div class="f pick" id="pk-stk"></div></div>
     <div class="sp" data-sp="stemi" hidden><label class="f"><span>ST elevation leads</span><input type="text" id="stl" placeholder="II, III, aVF"></label><label class="f"><span>Symptom onset time</span><input type="text" id="stOn"></label><label class="chk"><input type="checkbox" id="asa"> Aspirin administered</label><label class="chk"><input type="checkbox" id="xmit"> 12-lead transmitted to receiving facility</label></div>
     <div class="sp" data-sp="arrest" hidden><label class="f"><span>Arrest witnessed</span><select id="arrWit"><option value="">Select</option><option>witnessed by bystander</option><option>witnessed by EMS</option><option>unwitnessed</option></select></label><label class="f"><span>Bystander CPR</span><select id="bcpr"><option value="">Select</option><option>performed</option><option>not performed</option></select></label><label class="f"><span>Initial rhythm</span><select id="rhy"><option value="">Select</option><option>ventricular fibrillation or pulseless ventricular tachycardia</option><option>pulseless electrical activity</option><option>asystole</option></select></label><label class="f"><span>Shocks delivered</span><input type="text" id="shk" placeholder="number"></label><label class="f"><span>Return of spontaneous circulation</span><select id="rosc"><option value="">Select</option><option>yes</option><option>no</option></select></label><label class="f"><span>ROSC time</span><input type="text" id="roscT"></label></div>
     <div class="sp" data-sp="trauma" hidden><label class="f"><span>Mechanism of injury</span><input type="text" id="mech" placeholder="fall from standing, MVC at 45 mph"></label><label class="f"><span>Loss of consciousness</span><select id="loc"><option value="">Select</option><option>yes</option><option>no</option><option>unknown</option></select></label><div class="f pick" id="pk-inj"></div></div>
@@ -205,13 +205,13 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
       <label class="f"><span>Pain location (optional)</span><input type="text" id="painL" placeholder="lower back"></label>
     </div>
     <label class="f"><span>Last known well / onset (optional)</span><input type="text" id="bfT" placeholder="12:00 on 12/05/2026"></label>
-    <label class="chk"><input type="checkbox" id="bfOn"> Stroke screen performed (BE-FAST)</label>
-    <div id="bfwrap" hidden>
-      <label class="chk"><input type="checkbox" id="bfB"> Balance loss</label>
-      <label class="chk"><input type="checkbox" id="bfE"> Eyes: vision changes</label>
-      <label class="chk"><input type="checkbox" id="bfF"> Face droop</label>
-      <label class="chk"><input type="checkbox" id="bfA"> Arm drift or weakness</label>
-      <label class="chk"><input type="checkbox" id="bfS"> Speech difficulty</label>
+    <label class="f"><span>Stroke screen performed</span><select id="ssType"><option value="">None</option><option>BE-FAST</option><option>FAST</option><option>Cincinnati (CPSS)</option><option>LAPSS</option><option>VAN</option><option>RACE</option><option>FAST-ED</option><option>NIHSS</option><option>Other</option></select></label>
+    <div id="ssWrap" hidden>
+      <label class="f" id="ssNameL" hidden><span>Screen name</span><input type="text" id="ssOther"></label>
+      <label class="f" id="ssScoreL" hidden><span>Score</span><input type="text" id="ssScore" placeholder="e.g. 5"></label>
+      <label class="f" id="ssCutL" hidden><span>Positive at or above (use your protocol's cutoff)</span><input type="text" id="ssCut" inputmode="decimal" placeholder="RACE 5, FAST-ED 4"></label>
+      <label class="f" id="ssResL" hidden><span>Screen result</span><select id="ssRes"><option value="">Select</option><option>Positive</option><option>Negative</option><option>Not determined</option></select></label>
+      <label class="chk" id="ssL0" hidden><input type="checkbox" id="ss0"> <span id="ssT0"></span></label><label class="chk" id="ssL1" hidden><input type="checkbox" id="ss1"> <span id="ssT1"></span></label><label class="chk" id="ssL2" hidden><input type="checkbox" id="ss2"> <span id="ssT2"></span></label><label class="chk" id="ssL3" hidden><input type="checkbox" id="ss3"> <span id="ssT3"></span></label><label class="chk" id="ssL4" hidden><input type="checkbox" id="ss4"> <span id="ssT4"></span></label><label class="chk" id="ssL5" hidden><input type="checkbox" id="ss5"> <span id="ssT5"></span></label><label class="chk" id="ssL6" hidden><input type="checkbox" id="ss6"> <span id="ssT6"></span></label><label class="chk" id="ssL7" hidden><input type="checkbox" id="ss7"> <span id="ssT7"></span></label>
     </div>
   </fieldset>
   <fieldset data-t="transfer 911"><legend>Medications and procedures given</legend>
@@ -487,7 +487,7 @@ $('fFmt').value=FM.fmt;$('fLay').value=FM.lay;$('fWord').value=FM.word;$('fFont'
 [['fFmt','fmt'],['fLay','lay'],['fWord','word'],['fFont','font'],['fSize','size']].forEach(function(x){$(x[0]).onchange=function(){FM[x[1]]=this.value;try{localStorage.setItem('ePCRfmt',JSON.stringify(FM))}catch(e){}applyFmt();
 if(EDIT){if(x[1]==='fmt'||x[1]==='lay'||x[1]==='word')$('msg').textContent='Tap Regenerate to apply this format, layout or wording (this replaces your edits).'}else render()}});
 function render(){
-  var q;autoFill();pnUpdate();
+  var q;autoFill();pnUpdate();ssUpdate();
   document.querySelectorAll('[data-t]').forEach(function(e){
     var ok=e.dataset.t.split(' ').indexOf(S.t)>-1;
     if(ok&&e.dataset.o)ok=e.dataset.o===S.o;
@@ -498,7 +498,7 @@ function render(){
   $('rptO').hidden=$('rpt').value!=='Other';
   $('tmethO').hidden=$('tmeth').value!=='Other';
   ['xmeth','scvia','ameth','scovia'].forEach(function(i){$(i+'O').hidden=$(i).value!=='Other'});
-  $('scwrap').hidden=!$('scuse').checked;$('bfwrap').hidden=!$('bfOn').checked;$('preqO').hidden=$('preq').value!=='Other';$('fallwrap').hidden=!$('fallOn').checked;$('scowrap').hidden=!$('scout').checked;
+  $('scwrap').hidden=!$('scuse').checked;$('preqO').hidden=$('preq').value!=='Other';$('fallwrap').hidden=!$('fallOn').checked;$('scowrap').hidden=!$('scout').checked;
   (function(){var q=PK.eq.s;$('bpwrap').hidden=!(q.indexOf('Bariatric cot')>-1||q.indexOf('Power cot')>-1||q.indexOf('Lift assist device')>-1)})();
   document.querySelectorAll('.sp').forEach(function(e){e.hidden=e.dataset.sp!==$('spec').value});
   $('imp1O').hidden=$('imp1').value!=='Other';$('imp2O').hidden=$('imp2').value!=='Other';
@@ -878,8 +878,7 @@ layApply();
 function neuroline(){var o=[],g=function(i){return $(i).value},E=g('gcsE'),V=g('gcsV'),M=g('gcsM');
 if(E||V||M){var t='GCS was ';if(E&&V&&M)t+=(+E+ +V+ +M)+' (eyes '+E+', verbal '+V+', motor '+M+').';else t+='incomplete: eyes '+(E||'{{GCS eyes|gcsE}}')+', verbal '+(V||'{{GCS verbal|gcsV}}')+', motor '+(M||'{{GCS motor|gcsM}}')+'.';o.push(t)}
 var pn=g('painS');if(pn==='denied')o.push('Patient denied pain.');else if(pn!==''){var pl=g('painL').trim();o.push('Patient rated pain '+pn+' out of 10'+(pl?', located in '+pl:'')+'.')}
-if($('bfOn').checked){var pos=[];[['bfB','balance loss'],['bfE','vision changes'],['bfF','face droop'],['bfA','arm drift or weakness'],['bfS','speech difficulty']].forEach(function(x){if($(x[0]).checked)pos.push(x[1])});
-var b='BE-FAST stroke screen was '+(pos.length?'positive for '+pos.join(', '):'negative')+'.';o.push(b)}
+var sl=ssLine();if(sl)o.push(sl);
 var lk=g('bfT').trim();if(lk)o.push('Last known well and onset were documented as '+lk+'.');
 return o.join(' ')}
 var MR={m:[],p:[]},MRK='epcr-rows-v1';
@@ -910,7 +909,7 @@ try{var mro=JSON.parse(localStorage.getItem(MRK)||'null');if(mro&&Date.now()-mro
 mrBuild('m');mrBuild('p');
 var reset3=$('reset').onclick;$('reset').onclick=function(){if(reset3.apply(this,arguments)===false)return;
 MR={m:[],p:[]};try{localStorage.removeItem(MRK)}catch(e){}mrBuild('m');mrBuild('p');
-['bfOn','bfB','bfE','bfF','bfA','bfS'].forEach(function(i){$(i).checked=false});['gcsE','gcsV','gcsM','painS'].forEach(function(i){$(i).selectedIndex=0});render();BASE=snap()};
+for(var i=0;i<8;i++)$('ss'+i).checked=false;['ssType','ssRes','gcsE','gcsV','gcsM','painS'].forEach(function(i){$(i).selectedIndex=0});render();BASE=snap()};
 /* ---- OPQRST, source labels, extra checks, review screen, privacy ---- */
 var PNL={chest:['shortness of breath','nausea','vomiting','diaphoresis','radiation of pain to the arm or jaw','dizziness','recent trauma'],
 sob:['chest pain','cough','fever','wheezing','leg swelling','recent illness','recent trauma'],
@@ -954,6 +953,7 @@ if(tr&&(S.t==='transfer'||PK.necc.s.length||g('mnCause'))){
  if(S.t==='transfer'&&!g('mnContra'))o.push('Medical necessity: add why other transport was contraindicated')}
 if(tr&&/\bALS\b/.test(g('tmeth'))&&!g('alsWhy')&&!MR.m.length&&!MR.p.length)o.push('ALS level is selected but no ALS need is documented. Add medications or procedures given, or why ALS was required');
 if(/^transport only$/i.test(g('cc'))&&!g('cc2'))o.push('Medical necessity: "Transport only" alone does not support the need. Add the clinical reason as a secondary complaint');
+var sct=$('ssType').value,scv=parseFloat($('ssScore').value),mx={'RACE':9,'FAST-ED':9,'NIHSS':42}[sct];if(mx&&!isNaN(scv)&&(scv<0||scv>mx))o.push(sct+' score '+scv+' is out of range (0 to '+mx+')');
 // wording
 var seen={};document.querySelectorAll('#form input[type=text],#form textarea').forEach(function(e){if(!e.value.trim()||(e.id||'').indexOf('add-')===0||e.offsetParent===null)return;
 WORDS.forEach(function(w){if(w[0].test(e.value)){var k=w[1]+'|'+e.id;if(seen[k])return;seen[k]=1;o.push('Wording in "'+labOf(e)+'": "'+w[1]+'" is vague or a judgment; '+w[2])}})});
@@ -970,6 +970,29 @@ function afterOut(){var c=$('autoClr');if(c&&c.checked){DONE=true;clearTimeout(S
 (function(){var c=$('autoClr'),v='1';try{v=localStorage.getItem('epcr-autoclr')||'1'}catch(e){}c.checked=v==='1';c.addEventListener('change',function(){try{localStorage.setItem('epcr-autoclr',c.checked?'1':'0')}catch(e){}})})();
 var reset5=$('reset').onclick;$('reset').onclick=function(){if(reset5.apply(this,arguments)===false)return;['asrc','msrc','ccsrc','ccat','cdQual'].forEach(function(i){$(i).selectedIndex=0});for(var i=0;i<8;i++)$('pn'+i).checked=false;render();BASE=snap()};
 var rv0=render;
+/* ---- stroke screen types ---- */
+var SS={'BE-FAST':{i:['balance loss','vision changes','face droop','arm drift or weakness','speech difficulty'],k:'any'},
+'FAST':{i:['face droop','arm drift or weakness','speech difficulty'],k:'any'},
+'Cincinnati (CPSS)':{i:['facial droop','arm drift','abnormal speech'],k:'any'},
+'LAPSS':{i:['age over 45','no history of seizures or epilepsy','symptom onset within 24 hours','ambulatory at baseline','blood glucose between 60 and 400','facial smile or grimace asymmetry','unilateral grip weakness','unilateral arm weakness'],k:'lapss'},
+'VAN':{i:['arm or leg weakness','visual disturbance','aphasia','neglect'],k:'van'},
+'RACE':{score:1},'FAST-ED':{score:1},'NIHSS':{score:1},'Other':{other:1}};
+function ssUpdate(){var t=$('ssType').value,D=SS[t]||null;$('ssWrap').hidden=!t;
+var L=(D&&D.i)||[];for(var i=0;i<8;i++){var on=i<L.length;$('ssL'+i).hidden=!on;if(on)$('ssT'+i).textContent=L[i]}
+$('ssNameL').hidden=!(D&&D.other);$('ssScoreL').hidden=!(D&&D.score);$('ssResL').hidden=!(D&&(D.score||D.other));$('ssCutL').hidden=!(t==='RACE'||t==='FAST-ED')}
+$('ssType').addEventListener('change',function(){for(var i=0;i<8;i++)$('ss'+i).checked=false;$('ssScore').value='';$('ssCut').value='';$('ssOther').value='';$('ssRes').selectedIndex=0;render()});
+function ssLine(){var t=$('ssType').value;if(!t)return '';var D=SS[t],c=[],all=[];
+if(D.i)D.i.forEach(function(n,i){var on=$('ss'+i).checked;all.push(on);if(on)c.push(n)});
+var res=$('ssRes').value.toLowerCase();
+if(D.k==='any')return t+' stroke screen was '+(c.length?'positive for '+c.join(', '):'negative')+'.';
+if(D.k==='lapss'){var h=all.slice(0,5).every(Boolean),e=all.slice(5).some(Boolean);return 'LAPSS was '+(h&&e?'positive':'negative')+(c.length?' (criteria met: '+c.join(', ')+')':'')+'.'}
+if(D.k==='van'){var w=all[0],o=all[1]||all[2]||all[3];return 'VAN stroke screen was '+(w&&o?'positive for possible large vessel occlusion (LVO)':'negative')+(c.length?' (findings: '+c.join(', ')+')':'')+'.'}
+if(D.score){var sc=$('ssScore').value.trim();if(!sc)return t+' score was {{'+t+' score|ssScore}}'+(res?'; screen was '+res:'')+'.';var n=parseFloat(sc);
+ if(isNaN(n))return t+' score was '+sc+(res?'; screen was '+res:'')+'.';
+ if(t==='NIHSS'){var cat=n===0?'no stroke symptoms':n<=4?'minor':n<=15?'moderate':n<=20?'moderate to severe':'severe';return 'NIHSS score was '+sc+' ('+(n===0?cat:cat+' stroke severity')+')'+(res?'; screen was '+res:'')+'.'}
+ var cut=parseFloat($('ssCut').value)||({'RACE':5,'FAST-ED':4})[t],r2=res||(n>=cut?'positive':'negative');
+ return t+' score was '+sc+', with a screening threshold of '+cut+' or higher for possible large vessel occlusion (LVO); screen was '+r2+'.'}
+var nm=$('ssOther').value.trim();return (nm||'{{stroke screen name|ssOther}}')+(/screen/i.test(nm)?'':' stroke screen')+' was '+(res||'performed')+'.'}
 applyFmt();svInit();vitAll();cuLoad();pkAll();stApply();render();BASE=snap();restoreDraft();
 render();
 </script>

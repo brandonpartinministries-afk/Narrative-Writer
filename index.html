@@ -103,6 +103,8 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
     <button type="button" class="btn alt sm" id="lastGo">Reuse last call setup</button>
     <button type="button" class="btn alt sm" id="swapSD">Swap scene / destination</button>
     <button type="button" class="btn alt sm" id="arrGo">Rearrange fields</button>
+    <select id="add-jump" class="sm" aria-label="Jump to section"><option value="">Jump to section</option></select>
+    <button type="button" class="btn alt sm" id="facS">Save scene as facility</button><button type="button" class="btn alt sm" id="facD">Save destination as facility</button><button type="button" class="btn alt sm" id="facX">Forget facilities</button><datalist id="facDL"></datalist>
   </div>
   <div class="seg" id="typeSeg" role="group" aria-label="Call type">
     <button data-k="transfer" aria-pressed="true">Transfer</button>
@@ -319,6 +321,28 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
     <label class="f"><span>Other transport contraindicated because (optional)</span><input type="text" id="mnContra" placeholder="needs stretcher, monitoring, and assisted transfers"></label>
   </fieldset>
 
+  <fieldset data-t="transfer 911"><legend>Call details, scene, and hand-off</legend>
+    <div class="row"><label class="f"><span>Date of service</span><input type="date" id="cdate"></label><label class="f"><span>Run / incident number</span><input type="text" id="cinc"></label></div>
+    <div data-t="911">
+      <label class="chk"><input type="checkbox" id="ssafe"> Scene was safe and BSI / PPE was used</label>
+      <div class="row"><label class="f"><span>Number of patients on scene</span><input type="number" id="npts" inputmode="numeric" min="1"></label><label class="f"><span>Other agencies on scene</span><input type="text" id="oagy" placeholder="law enforcement, fire department"></label></div>
+      <label class="f"><span>Care received from / transferred to another agency (optional)</span><input type="text" id="agx" placeholder="care was transferred from fire department personnel"></label>
+    </div>
+    <div data-o="transport">
+      <div class="row"><label class="f"><span>Condition during transport</span><select id="cen"><option value="">Select</option><option>unchanged</option><option>improved</option><option>worsened</option></select></label><label class="f"><span>What was done about it (optional)</span><input type="text" id="cenN" placeholder="oxygen applied, receiving facility notified"></label></div>
+      <label class="f"><span>Oxygen during transport (optional)</span><input type="text" id="eqO2" placeholder="nasal cannula at 2 L/min from portable tank"></label>
+      <label class="f"><span>Other equipment in use (optional)</span><input type="text" id="eqOth" placeholder="IV pump, ventilator, monitor leads, foley bag"></label>
+      <div class="row"><label class="f"><span>Report given to (name)</span><input type="text" id="rcvN"></label><label class="f"><span>Credential</span><select id="rcvC"><option value="">Select</option><option>RN</option><option>LPN</option><option>physician</option><option>PA</option><option>NP</option><option>paramedic</option><option>EMT</option></select></label></div>
+      <label class="f"><span>Condition at transfer of care</span><select id="ctr"><option value="">Select</option><option>stable</option><option>unchanged</option><option>improved</option><option>worsened</option></select></label>
+      <label class="chk"><input type="checkbox" id="facSig"> Receiving facility signature obtained</label>
+    </div>
+    <div data-o="refusal">
+      <label class="f"><span>Refusal form</span><select id="rsig"><option value="">Select</option><option>Refusal form was signed by the patient.</option><option>Refusal form was signed by an authorized representative.</option><option>Patient refused to sign the refusal form.</option></select></label>
+    </div>
+    <div class="row"><label class="f"><span>Odometer start</span><input type="text" inputmode="decimal" id="odS"></label><label class="f"><span>Odometer end</span><input type="text" inputmode="decimal" id="odE"></label></div>
+    <p class="hint">Odometer start and end fill the Miles box automatically.</p>
+  </fieldset>
+
   <fieldset data-t="transfer 911"><legend>Crew, times, and signatures</legend>
     <div class="row"><label class="f"><span>Attendant</span><input type="text" id="att"></label><label class="f"><span>Cert level</span><select id="attC"><option value="">Select</option><option>EMR</option><option>EMT</option><option>AEMT</option><option>Paramedic</option><option>RN</option></select></label></div>
     <div class="row"><label class="f"><span>Driver</span><input type="text" id="drv"></label><label class="f"><span>Cert level</span><select id="drvC"><option value="">Select</option><option>EMR</option><option>EMT</option><option>AEMT</option><option>Paramedic</option><option>RN</option></select></label></div>
@@ -350,7 +374,7 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
 
 <section class="outcol">
   <div class="outcard">
-    <div class="outhead"><b>Narrative</b><span><button class="btn alt" id="editBtn">Edit text</button> <button class="btn alt" id="revBtn">Review</button> <button class="btn" id="copy">Copy</button> <button class="btn alt" id="printBtn">Save PDF</button></span></div>
+    <div class="outhead"><b>Narrative</b><span><button class="btn alt" id="editBtn">Edit text</button> <button class="btn alt" id="revBtn">Review</button> <button class="btn" id="copy">Copy</button> <select id="add-copysec" aria-label="Copy a section"><option value="">Copy section...</option><option value="disp,scene">Dispatch and scene</option><option value="cc,hx">Complaint and history</option><option value="vit,exam,imp">Assessment and impression</option><option value="tx,eval">Treatment</option><option value="trn,ref,sig">Transport and hand-off</option><option value="end">Crew, times, and mileage</option></select> <button class="btn alt" id="printBtn">Save PDF</button></span></div>
     <details class="fmt" id="fmt"><summary>Layout and style</summary>
       <label class="f"><span>Writing format</span><select id="fFmt"><option value="chrono">Chronological (sequential)</option><option value="soap">SOAP: Subjective, Objective, Assessment, Plan</option><option value="chart">CHART: Chief complaint, History, Assessment, Rx, Transport</option><option value="cheated">CHEATED: Chief complaint, History, Exam, Assessment, Treatment, Evaluation, Disposition</option><option value="dchart">DCHART: Dispatch, Complaint, History, Assessment, Rx, Transport</option></select></label>
       <p class="hint">Cancellations always use the chronological format.</p>
@@ -371,6 +395,8 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
   </div>
 </section>
 </main>
+<button type="button" class="btn" id="missChip" hidden style="position:fixed;right:12px;bottom:12px;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.35)"></button>
+<button type="button" class="btn alt" id="undoClr" hidden style="position:fixed;left:12px;bottom:12px;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.35)">Undo clear</button>
 <div class="rev" id="rev" hidden><div><h3>Review before copying</h3><div id="revBody"></div><div class="bar"><button type="button" class="btn alt" id="revBack">Go back and edit</button><button type="button" class="btn" id="revCopy">Copy narrative</button></div></div></div>
 <div class="arrbar" id="arrBar" hidden><span id="arrTxt">Tap a field, or a section title, then use Up or Down.</span><button type="button" class="btn alt sm" id="arrUp">&#9650; Up</button><button type="button" class="btn alt sm" id="arrDn">&#9660; Down</button><button type="button" class="btn alt sm" id="arrRs">Reset layout</button><button type="button" class="btn sm" id="arrDone">Done</button></div>
 <script>
@@ -386,12 +412,18 @@ function narrativeX(){
   var u0=u+($('ulevel').value?' ('+$('ulevel').value+' equipped)':'');var pq=$('preq').value;if(pq==='Other')pq=$('preqO').value.trim();var pqs=(pq&&S.t!=='cancel')?' per '+pq+' request':'';var head=(S.t==='911'||S.t==='cancel')?u0+' was dispatched to '+d+' for '+r+pqs+'.':u0+' was dispatched to '+d+' to transport to '+dr+' for '+r+pqs+'.';
   var rm=$('rmode').value,rs=$('rsp').value;if(rm||rs)head+=' '+u+' responded'+(rm?' '+rm:'')+(rs?' '+rs:'')+'.';
   X('disp',head);
+  (function(){var a=[],ci=$('cinc').value.trim(),cd=$('cdate').value;if(cd){var q=cd.split('-');cd=q[1]+'/'+q[2]+'/'+q[0]}if(cd)a.push('Date of service was '+cd);if(ci)a.push('run number was '+ci);if(a.length)X('disp',a.join('; ').replace(/^./,function(c){return c.toUpperCase()})+'.')})();
   if(S.t==='cancel'){
     var by=$('cby').value;if(by==='Other')by=$('cbyO').value.trim();
     X('disp',u+' was cancelled '+$('when').value+(by?' by '+by:'')+'. '+P(v('cwhy','reason for cancellation'))+($('cpc').value?' '+$('cpc').value+'.':''));
     return L;
   }
   X('scene','Upon arrival at '+d+', '+u+' arrived onscene to find '+v('age','age')+' year old '+v('sex','sex')+' '+v('pos','position')+' on '+v('surf','floor, chair, bed')+'.'+o2Found());
+  if(S.t==='911'){var np=$('npts').value.trim(),oa=$('oagy').value.trim(),ax=$('agx').value.trim();
+    if($('ssafe').checked)X('scene','Scene was determined to be safe and BSI / PPE was used.');
+    if(np)X('scene','There '+(np==='1'?'was 1 patient':'were '+np+' patients')+' on scene.');
+    if(oa)X('scene','Other agencies on scene: '+oa+'.');
+    if(ax)X('scene',ax.replace(/^./,function(c){return c.toUpperCase()}).replace(/[.\s]*$/,'.'))}
   if($('cons').checked)X('scene','Patient consented to transport and treatment.');
   var cc=($('ccsrc').value?'Per '+$('ccsrc').value+', patient complained of ':'Patient complained of ')+v('cc','chief complaint')+'.';
   var c2=$('cc2').value.trim();if(c2)cc+=' Patient also complained of '+P(c2);
@@ -420,6 +452,7 @@ function narrativeX(){
     var a=$('adv').value.trim();
     if(a)lf+=' Patient was advised to call 911 or seek care if '+P(a);
     X('ref',lf);
+    if($('rsig').value)X('ref',$('rsig').value);
     X('ref','Refusal paperwork was completed. '+sigline());
     tail().forEach(function(t){X('end',t)});
     return L;
@@ -459,6 +492,13 @@ function narrativeX(){
   if($('alsWhy').value.trim())X('trn','ALS level of care was required because '+$('alsWhy').value.trim()+'.');
   if($('pcs').checked)X('trn','A signed PCS / CMN form / physician order was verified on file.');
   if($('prot').checked)X('trn','The transport was conducted per protocol'+($('pord').value.trim()?' and under '+$('pord').value.trim()+' order':'')+'.');
+  if(S.o==='transport'){var ce=$('cen').value,cn=$('cenN').value.trim(),e2=$('eqO2').value.trim(),eo=$('eqOth').value.trim(),rn=$('rcvN').value.trim(),rc=$('rcvC').value,ct=$('ctr').value;
+    if(ce)X('trn','Patient condition during transport was '+ce+(cn?'; '+cn:'')+'.');
+    if(e2)X('trn','Oxygen during transport: '+e2.replace(/[.\s]*$/,'')+'.');
+    if(eo)X('trn','Equipment in use during transport: '+eo.replace(/[.\s]*$/,'')+'.');
+    if(rn||rc)X('trn','Report was given to '+(rn||'receiving staff')+(rc?' ('+rc+')':'')+' at the receiving facility.');
+    if(ct)X('trn','Patient condition at transfer of care was '+ct+'.');
+    if($('facSig').checked)X('trn','Receiving facility signature was obtained.')}
   tail().forEach(function(t){X('end',t)});
   return L;
 }
@@ -947,6 +987,8 @@ var tm=[['tDisp','dispatched'],['tEnr','en route'],['tScn','on scene'],['tPtc','
 tm.forEach(function(x){var v=g(x[0]);if(!v)return;var m=parseInt(v.slice(0,2),10)*60+parseInt(v.slice(3,5),10);if(last&&m<last.m&&last.m-m<720)o.push('Times: '+x[1]+' ('+v+') is earlier than '+last.n+' ('+last.v+')');last={m:m,n:x[1],v:v}});
 if(g('tDep')&&!g('tArr')&&tr)o.push('Times: departure is entered but arrival at destination is blank');
 if(tr&&!g('miles')&&S.t!=='cancel')o.push('Mileage is blank');
+if(g('odS')&&g('odE')){var od=parseFloat(g('odE'))-parseFloat(g('odS'));if(od<0)o.push('Odometer end is lower than odometer start');else if(g('miles')&&$('milesK').value==='Total'&&Math.abs(od-parseFloat(g('miles')))>0.2)o.push('Total miles do not match the odometer readings ('+od.toFixed(1)+')')}
+if(S.t==='911'&&S.o==='transport'&&!g('ctr'))o.push('Condition at transfer of care is blank');
 if(/denied pain|pain denied/i.test(T)&&/rated pain [1-9]/.test(T))o.push('Pain is documented as denied and also rated above 0');
 var E=g('gcsE'),V=g('gcsV'),M=g('gcsM');if(E&&V&&M){var tot=+E+ +V+ +M;if(tot<15&&/oriented x ?4/i.test(T))o.push('Oriented x4 is documented but the GCS total is '+tot);if(tot<15&&/GCS (was )?15\b/.test(T.replace(/GCS was \d+ \(eyes[^)]*\)/,'')))o.push('GCS 15 is documented in one place but the entered GCS total is '+tot)}
 var bed=/bed[- ]confined/i.test(T);if(bed&&/\bambulatory\b|\bambulates\b|\bwalked\b|\bwalking\b/i.test(T))o.push('Bed confinement is documented, but the narrative also says the patient is ambulatory or walks');
@@ -1035,15 +1077,58 @@ var M=[['tDisp','Dispatched'],['tEnr','Enroute'],['tScn','On scene'],['tPtc','Pa
 var any=M.some(function(a){return $(a[0]).value});
 if(any&&!confirm('Replace the times and miles already entered?'))return;
 M.forEach(function(a){setF(a[0],tlHM(x.g(a[1]+' time')))});
+[['unit','Unit'],['disp','Pickup'],['drop','Destination'],['cdate','Date'],['cinc','Run'],['att','Lead'],['drv','Driver']].forEach(function(a){var q=x.g(a[1]);if(q)setF(a[0],q)});
+var od=['Dispatched','Left scene','At destination','Back in service','Back at base'].map(function(n){return parseFloat(x.g(n+' odometer'))}).filter(function(n){return isFinite(n)});
+var ds=parseFloat(x.g('Dispatched odometer'));if(isFinite(ds)&&od.length>1){setF('odS',String(ds));setF('odE',String(Math.max.apply(null,od)))}
 var k=$('milesK').value,mv=x.g(k==='Loaded'?'Loaded mi':'Total mi');
 setF('miles',mv);
 var miss=M.filter(function(a){return !tlHM(x.g(a[1]+' time'))}).map(function(a){return a[1]});
-alert('Imported run '+(x.run||'')+' from '+x.date+'.'+(mv===''?'\nNo '+k.toLowerCase()+' mileage in that run.':'')+(miss.length?'\nNo time recorded for: '+miss.join(', ')+'.':''))}
+$('tlPickW').hidden=true;$('tlGo').hidden=true;alert('Imported run '+(x.run||'')+' from '+x.date+'.'+(mv===''?'\nNo '+k.toLowerCase()+' mileage in that run.':'')+(miss.length?'\nNo time recorded for: '+miss.join(', ')+'.':''))}
 $('tlFile').onclick=function(){$('tlIn').click()};
 $('tlIn').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){tlLoad(String(r.result))};r.readAsText(f);this.value=''};
 $('tlPaste').onclick=function(){var t=prompt('Paste the Transport Log CSV text here:');if(t)tlLoad(t)};
 $('tlGo').onclick=tlApply;
 $('milesK').onchange=function(){render()};
+
+/* ---- odometer, facilities, jump, missing chip, copy section, quick fill, undo ---- */
+function odCalc(){var a=parseFloat($('odS').value),b=parseFloat($('odE').value);if(isFinite(a)&&isFinite(b)&&b>=a&&$('milesK').value==='Total'){var m=Math.round((b-a)*10)/10;$('miles').value=String(m);render()}}
+['odS','odE'].forEach(function(i){$(i).addEventListener('input',odCalc)});
+var FAK='epcr-fac-v1';
+function facGet(){try{var a=JSON.parse(localStorage.getItem(FAK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function facDraw(){$('facDL').innerHTML=facGet().map(function(f){return '<option value="'+esc(f.n).replace(/"/g,'&quot;')+'">'}).join('')}
+$('disp').setAttribute('list','facDL');$('drop').setAttribute('list','facDL');
+function facSave(id){var n=$(id).value.trim();if(!n){alert('Enter the name first.');return}
+var t=(prompt('Facility type for "'+n+'": H = hospital, N = nursing facility, O = other','O')||'').trim().toLowerCase();if(!t)return;t=t[0]==='h'?'h':t[0]==='n'?'n':'o';
+var a=facGet().filter(function(f){return f.n.toLowerCase()!==n.toLowerCase()});a.push({n:n,t:t});a.sort(function(x,y){return x.n.toLowerCase()<y.n.toLowerCase()?-1:1});
+try{localStorage.setItem(FAK,JSON.stringify(a))}catch(e){}facDraw();$('msg').textContent='Facility saved.'}
+$('facS').onclick=function(){facSave('disp')};$('facD').onclick=function(){facSave('drop')};
+$('facX').onclick=function(){if(confirm('Forget all saved facilities?')){try{localStorage.removeItem(FAK)}catch(e){}facDraw()}};
+$('disp').addEventListener('change',function(){var n=this.value.trim().toLowerCase(),f=facGet().filter(function(x){return x.n.toLowerCase()===n})[0];if(f&&S.t==='transfer'&&$('pfac')){setF('pfac',f.t==='h'?'hospital':f.t==='n'?'nursing':'')}});
+BKK.push(FAK);facDraw();
+function jumpFill(){var o='<option value="">Jump to section</option>';document.querySelectorAll('#form fieldset').forEach(function(f,i){if(f.hidden||f.offsetParent===null)return;var l=f.querySelector('legend');if(!l)return;f.dataset.jmp=i;o+='<option value="'+i+'">'+esc(l.textContent)+'</option>'});$('add-jump').innerHTML=o}
+$('add-jump').addEventListener('focus',jumpFill);$('add-jump').addEventListener('mousedown',jumpFill);$('add-jump').addEventListener('touchstart',jumpFill);
+$('add-jump').onchange=function(){var f=document.querySelector('#form fieldset[data-jmp="'+this.value+'"]');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});this.value=''};
+var MREQ={all:['unit','disp','reason','tDisp','tScn'],xport:['drop','att','drv','tArr','tDep','miles'],pt:['age','sex','pos','surf','cc'],cancel:['when','cwhy']};
+function missEls(){var ids;if(S.t==='cancel')ids=MREQ.all.slice(0,3).concat(MREQ.cancel);else{ids=MREQ.all.concat(MREQ.pt,['att','drv']);if(S.o==='transport')ids=ids.concat(['drop','tArr','tDep','miles']);if(S.t==='transfer'&&S.o==='transport')ids.push('tmeth')}
+var seen={};return ids.filter(function(i){if(seen[i])return false;seen[i]=1;var e=$(i);return e&&e.offsetParent!==null&&!String(e.value).trim()}).map($)}
+var MCI=0;
+function missUpd(){var m=missEls(),b=$('missChip');if(!m.length){b.hidden=true;return}b.hidden=false;b.textContent=m.length+' missing: tap for next'}
+$('missChip').onclick=function(){var m=missEls();if(!m.length)return;MCI=MCI%m.length;var e=m[MCI++];e.scrollIntoView({behavior:'smooth',block:'center'});try{e.focus({preventScroll:true})}catch(x){}e.style.outline='3px solid #e67e00';setTimeout(function(){e.style.outline=''},1500)};
+var MT;['input','change','click'].forEach(function(ev){document.addEventListener(ev,function(){clearTimeout(MT);MT=setTimeout(missUpd,150)},true)});
+setTimeout(missUpd,300);
+$('add-copysec').onchange=function(){var ks=this.value.split(','),sel=this;if(!sel.value)return;var t=narrativeX().filter(function(x){return ks.indexOf(x.k)>-1}).map(function(x){return x.t}).join(' ').replace(phRe(),'($1)'),m=$('msg');
+if(!t){m.textContent='Nothing to copy in that section yet.';sel.value='';return}
+function ok(){m.textContent='Section copied.'}function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){m.textContent='Copy failed.'}a.remove()}
+try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}sel.value=''};
+var UDK='epcr-undo-v1',UDS=null;
+var resetU=$('reset').onclick;$('reset').onclick=function(){var before=snap(),st={t:S.t,o:S.o},r=resetU.apply(this,arguments);if(r===false)return r;
+if(before!==BASE){UDS={s:before,st:st,at:Date.now()};$('undoClr').hidden=false;clearTimeout(window.UDT);window.UDT=setTimeout(function(){$('undoClr').hidden=true;UDS=null},600000)}
+return r};
+$('undoClr').onclick=function(){if(!UDS)return;var d=JSON.parse(UDS.s);d.s=UDS.st;d.at=Date.now();try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){}restoreDraft();UDS=null;this.hidden=true;render()};
+var qf=document.createElement('button');qf.type='button';qf.className='btn alt sm';qf.textContent='Add normal assessment findings';qf.style.marginTop='8px';
+qf.onclick=function(){var w=['Alert and oriented x4','GCS 15','Speech clear','PERRL','Moves all extremities','Airway patent'].filter(function(x){return PK.bls.o.indexOf(x)>-1});
+if(!confirm('Add these findings to the initial assessment? Only use them if you actually assessed and found them:\n\n'+w.join('\n')))return;w.forEach(function(x){if(PK.bls.s.indexOf(x)<0)PK.bls.s.push(x)});pk('bls');render()};
+$('pk-bls').parentNode.insertBefore(qf,$('pk-bls').nextSibling);
 applyFmt();svInit();vitAll();cuLoad();pkAll();stApply();render();BASE=snap();restoreDraft();
 render();
 </script>

@@ -289,7 +289,7 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
     <label class="f"><span>Reason for destination</span><select id="dreas"></select><input type="text" id="dreasO" placeholder="Type your own reason" hidden style="margin-top:8px"><button type="button" class="btn alt sm" id="dreasDel" hidden style="margin-top:8px">Delete this saved reason</button></label>
     <label class="f"><span>Alert called</span><select id="dalert"><option value="">Select</option><option>stroke alert</option><option>STEMI alert</option><option>trauma alert</option><option>sepsis alert</option><option>cardiac arrest alert</option></select></label>
     <div class="f pick" id="pk-eq"></div>
-    <div id="bpwrap" hidden><label class="f"><span>Additional personnel requested for lift assist (bariatric cot, power cot, lift assist device)</span><input type="text" id="bpers" placeholder="number or agency, e.g. 2 fire personnel"></label></div>
+    <div id="bpwrap" hidden><label class="chk"><input type="checkbox" id="bpOn"> Additional personnel requested for lift assist</label><div id="bpBox" hidden><label class="f"><span>Number or agency</span><input type="text" id="bpers" placeholder="e.g. 2 fire personnel"></label></div></div>
     <label class="f" data-t="transfer"><span>Report given to (nurse name)</span><input type="text" id="rn"></label>
     <label class="f" data-t="transfer"><span>Credential (optional)</span><select id="rnC"><option value="">Select</option><option>RN</option><option>LPN</option><option>CNA</option><option>MD/DO</option><option>NP/PA</option><option>paramedic</option><option>EMT</option></select></label>
     <div class="f pick" data-t="transfer" id="pk-necc"></div>
@@ -325,8 +325,12 @@ body.arr #form fieldset *{-webkit-user-select:none;user-select:none}body.arr #fo
     <div class="row"><label class="f"><span>Date of service</span><input type="date" id="cdate"></label><label class="f"><span>Run / incident number</span><input type="text" id="cinc"></label></div>
     <div data-t="911">
       <label class="chk"><input type="checkbox" id="ssafe"> Scene was safe and BSI / PPE was used</label>
-      <div class="row"><label class="f"><span>Number of patients on scene</span><input type="number" id="npts" inputmode="numeric" min="1"></label><label class="f"><span>Other agencies on scene</span><input type="text" id="oagy" placeholder="law enforcement, fire department"></label></div>
-      <label class="f"><span>Care received from / transferred to another agency (optional)</span><input type="text" id="agx" placeholder="care was transferred from fire department personnel"></label>
+      <label class="f"><span>Number of patients on scene</span><input type="number" id="npts" inputmode="numeric" min="1"></label>
+      <label class="chk"><input type="checkbox" id="oagyOn"> Additional responders / other agency on scene</label>
+      <div id="oagyBox" hidden>
+        <label class="f"><span>Other agencies on scene</span><input type="text" id="oagy" placeholder="law enforcement, fire department"></label>
+        <label class="f"><span>Care received from / transferred to another agency (optional)</span><input type="text" id="agx" placeholder="care was transferred from fire department personnel"></label>
+      </div>
     </div>
     <div data-o="transport">
       <div class="row"><label class="f"><span>Condition during transport</span><select id="cen"><option value="">Select</option><option>unchanged</option><option>improved</option><option>worsened</option></select></label><label class="f"><span>What was done about it (optional)</span><input type="text" id="cenN" placeholder="oxygen applied, receiving facility notified"></label></div>
@@ -419,7 +423,7 @@ function narrativeX(){
     return L;
   }
   X('scene','Upon arrival at '+d+', '+u+' arrived onscene to find '+v('age','age')+' year old '+v('sex','sex')+' '+v('pos','position')+' on '+v('surf','floor, chair, bed')+'.'+o2Found());
-  if(S.t==='911'){var np=$('npts').value.trim(),oa=$('oagy').value.trim(),ax=$('agx').value.trim();
+  if(S.t==='911'){var np=$('npts').value.trim(),oaOn=$('oagyOn').checked,oa=oaOn?$('oagy').value.trim():'',ax=oaOn?$('agx').value.trim():'';
     if($('ssafe').checked)X('scene','Scene was determined to be safe and BSI / PPE was used.');
     if(np)X('scene','There '+(np==='1'?'was 1 patient':'were '+np+' patients')+' on scene.');
     if(oa)X('scene','Other agencies on scene: '+oa+'.');
@@ -463,7 +467,7 @@ function narrativeX(){
   if($('ppos').value)X('tx','Patient was positioned '+$('ppos').value+'.');
   var cs=$('cstr').value.trim()||'5',cr=$('crail').value.trim()||'2';
   X('tx','Patient was strapped x '+cs+(+cr>0?', Rails x '+cr:'')+'.');
-  var eqs=PK.eq.s;if(eqs.indexOf('Bariatric cot')>-1||eqs.indexOf('Power cot')>-1||eqs.indexOf('Lift assist device')>-1)X('tx','Additional personnel were requested for lift assist: '+v('bpers','number / agency')+'.');
+  var eqs=PK.eq.s;if($('bpOn').checked&&(eqs.indexOf('Bariatric cot')>-1||eqs.indexOf('Power cot')>-1||eqs.indexOf('Lift assist device')>-1))X('tx','Additional personnel were requested for lift assist: '+v('bpers','number / agency')+'.');
   X('vit',uto('base')?'Baseline vitals were unable to be obtained'+utoR('base')+'.':'Baseline vitals were '+P(vv('base')));
   X('eval',uto('amb')?'Patient was transferred into ambulance where vitals were unable to be reassessed'+utoR('amb')+'.':'Patient was transferred into ambulance where vitals were reassessed. '+P(vv('amb')));
   var trl=trendline();if(trl)X('eval',trl);
@@ -1122,6 +1126,7 @@ function ok(){m.textContent='Section copied.'}function fb(){var a=document.creat
 try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}sel.value=''};
 var UDK='epcr-undo-v1',UDS=null;
 var resetU=$('reset').onclick;$('reset').onclick=function(){var before=snap(),st={t:S.t,o:S.o},r=resetU.apply(this,arguments);if(r===false)return r;
+['oagyOn','ssafe','facSig','bpOn'].forEach(function(i){$(i).checked=false});['cen','rcvC','ctr','rsig'].forEach(function(i){$(i).selectedIndex=0});$('cdate').value='';oaUpd();BASE=snap();
 if(before!==BASE){UDS={s:before,st:st,at:Date.now()};$('undoClr').hidden=false;clearTimeout(window.UDT);window.UDT=setTimeout(function(){$('undoClr').hidden=true;UDS=null},600000)}
 return r};
 $('undoClr').onclick=function(){if(!UDS)return;var d=JSON.parse(UDS.s);d.s=UDS.st;d.at=Date.now();try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){}restoreDraft();UDS=null;this.hidden=true;render()};
@@ -1129,7 +1134,9 @@ var qf=document.createElement('button');qf.type='button';qf.className='btn alt s
 qf.onclick=function(){var w=['Alert and oriented x4','GCS 15','Speech clear','PERRL','Moves all extremities','Airway patent'].filter(function(x){return PK.bls.o.indexOf(x)>-1});
 if(!confirm('Add these findings to the initial assessment? Only use them if you actually assessed and found them:\n\n'+w.join('\n')))return;w.forEach(function(x){if(PK.bls.s.indexOf(x)<0)PK.bls.s.push(x)});pk('bls');render()};
 $('pk-bls').parentNode.insertBefore(qf,$('pk-bls').nextSibling);
-applyFmt();svInit();vitAll();cuLoad();pkAll();stApply();render();BASE=snap();restoreDraft();
+function oaUpd(){$('oagyBox').hidden=!$('oagyOn').checked;$('bpBox').hidden=!$('bpOn').checked}
+['click','change','input'].forEach(function(ev){document.addEventListener(ev,function(){setTimeout(oaUpd,0)},true)});
+applyFmt();svInit();vitAll();cuLoad();pkAll();stApply();render();BASE=snap();restoreDraft();oaUpd();
 render();
 </script>
 </body></html>
